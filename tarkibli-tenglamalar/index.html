@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Tarkibli tenglamalarni yechish · 4-sinf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tailwind.css">
+<style>
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:Nunito,sans-serif;background:linear-gradient(160deg,#c7e9ff 0%,#e9dcff 55%,#ffe3f1 100%);background-attachment:fixed;min-height:100vh;overflow-x:hidden;overscroll-behavior-y:contain}
+  button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .fun{font-family:Fredoka,sans-serif}
+  /* Katta ekranlar (TV, katta sensorli doska): hamma narsa proporsional kattalashadi */
+  @media (min-width:1600px) and (min-height:850px){html{font-size:18px}}
+  @media (min-width:2200px) and (min-height:1100px){html{font-size:22px}}
+  .floaty{position:fixed;font-family:Fredoka,sans-serif;font-weight:700;opacity:.16;pointer-events:none;z-index:0;animation:floaty 9s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-34px) rotate(10deg)}}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+  .rise{animation:rise .55s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  .shake{animation:shake .5s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+  .wiggle{animation:wiggle .6s}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  .jump{animation:jump .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes jump{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+  .btn3d{box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s,filter .15s}
+  .btn3d:hover{filter:brightness(1.06)}
+  .btn3d:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .xv{color:#e11d48;font-family:Nunito,sans-serif;font-style:italic;font-weight:800}
+  .qbox{display:inline-block;width:1.6em;height:1.2em;vertical-align:-.15em;border:3px dashed #8b5cf6;border-radius:.35em;background:#f3e8ff}
+  .qwrap{border:3px dashed #8b5cf6;border-radius:.4em;padding:0 .2em;background:#f3e8ff}
+  .opt.correct{background:#22c55e!important;color:#fff;transform:scale(1.04)}
+  .opt.wrong{background:#f87171!important;color:#fff}
+  .opt.dim{opacity:.45}
+  .caret{display:inline-block;width:3px;height:1em;background:#bef264;margin-left:4px;vertical-align:-.1em;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti{position:absolute;top:-16px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(calc(var(--apph,100vh) + 40px)) rotate(760deg)}}
+  #toast{position:fixed;left:50%;bottom:22px;z-index:70;transform:translate(-50%,30px);opacity:0;pointer-events:none;max-width:min(92%,30rem);
+    background:#1e293b;color:#fff;font-weight:800;padding:.7rem 1.1rem;border-radius:1rem;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== Ilova qobig‘i va burish rejimi ===== */
+  #scroller{padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) calc(4rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
+  html.rot,html.rot body{overflow:hidden;height:100%}
+  html.rot #app{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);overflow:hidden;
+    background:linear-gradient(160deg,#c7e9ff 0%,#e9dcff 55%,#ffe3f1 100%)}
+  html.rot #scroller{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:.75rem max(.75rem,env(safe-area-inset-bottom)) 4rem max(.75rem,env(safe-area-inset-top))}
+
+  /* Yuqori panel tugmalari */
+  #topbar{margin-bottom:1rem}
+  .hbtn{height:2.75rem;min-width:2.75rem;border-radius:1rem;background:rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.1);display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;transition:transform .1s,background .15s}
+  .hbtn.hidden,#boardToggle.hidden{display:none}
+  .hbtn:hover{background:#fff}.hbtn:active{transform:scale(.92)}
+  .hbtn svg{width:1.4rem;height:1.4rem;fill:none;stroke:#7c3aed;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .hbtn.on{background:#ede9fe;box-shadow:0 0 0 3px #8b5cf6}
+  #boardToggle{height:2.75rem;padding:0 .9rem;font-size:1.05rem;white-space:nowrap}
+  #dots{margin-bottom:1rem}
+  #dots .dot{width:2.4rem;height:2.4rem}
+
+  /* Tor telefon ekrani: tepadagi tugmalar va raqamlar bitta qatorga sig‘adi */
+  @media (max-width:430px){
+    .hbtn{height:2.4rem;min-width:2.4rem;font-size:1.1rem;border-radius:.85rem}
+    .hbtn svg{width:1.25rem;height:1.25rem}
+    #boardToggle{height:2.4rem;padding:0 .6rem;font-size:.95rem}
+    #topRight{gap:.3rem}
+    #starBox{padding:0 .5rem!important}
+    #dots{gap:.25rem}
+    #dots .dot{width:1.9rem;height:1.9rem;font-size:.85rem}
+  }
+  /* Savol kartasi: o‘lchamlar karta kengligiga qarab moslashadi (cqi) */
+  #card{container-type:inline-size;padding:1.25rem}
+  @media (min-width:640px){#card{padding:1.75rem}}
+  .qeq{font-size:2.25rem;margin:1.25rem 0;white-space:nowrap}
+  .qtxt{font-size:1.5rem}
+  .opt{font-size:1.5rem;padding:1rem .5rem}
+  @supports (font-size:1cqi){
+    .qeq{font-size:clamp(1.6rem,11cqi,3.75rem)}
+    .qtxt{font-size:clamp(1.05rem,4.6cqi,1.9rem)}
+    .opt{font-size:clamp(1.15rem,6cqi,1.9rem)}
+  }
+  #display{font-size:2.25rem;padding:1rem 1.25rem;min-height:4.75rem}
+  #keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .key{font-size:1.875rem;padding:.75rem 0}
+  .road{background:#475569;border-radius:18px;position:relative;height:120px;overflow:hidden}
+  .road::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed #fde047;opacity:.85}
+  .car{position:absolute;top:30px;z-index:2;text-align:center}
+  .car .lbl{font-size:12px;font-weight:800;background:#fff;color:#334155;border-radius:999px;padding:1px 8px;white-space:nowrap;display:inline-block}
+  .car .em{font-size:40px;line-height:1;display:block}
+  .flip{transform:scaleX(-1)}
+  .sA{animation:sA 4s ease-in-out infinite}.sB{animation:sB 4s ease-in-out infinite}
+  @keyframes sA{0%,10%{left:2%}80%,100%{left:80%}}
+  @keyframes sB{0%,10%{left:2%}80%,100%{left:40%}}
+  .oL{animation:oL 4s ease-in-out infinite}.oR{animation:oR 4s ease-in-out infinite}
+  @keyframes oL{0%,10%{left:36%}80%,100%{left:2%}}
+  @keyframes oR{0%,10%{left:52%}80%,100%{left:85%}}
+  .step{opacity:0;animation:rise .5s ease forwards}
+  .dot{transition:all .3s}
+  /* Qoralama doska */
+  #bArea{position:relative;height:clamp(300px,calc(var(--apph,800px) - 170px),560px);border-radius:18px;overflow:hidden;border:4px solid #e2e8f0;display:flex;flex-direction:column;background:#fff}
+  #bPaper{position:relative;flex:1;min-height:0;
+    background-color:#fff;background-image:linear-gradient(#dbe7ff 1px,transparent 1px),linear-gradient(90deg,#dbe7ff 1px,transparent 1px);background-size:26px 26px;background-position:-1px -1px}
+  #bTask{flex:none;background:#faf5ff;border-bottom:3px dashed #d8b4fe;padding:8px 14px 10px}
+  #bTask{container-type:inline-size}
+  #bTask .eq{font-family:Fredoka,sans-serif;font-weight:600;color:#1e3a8a;font-size:2rem;line-height:1.2;text-align:center;white-space:nowrap}
+  @supports (font-size:1cqi){#bTask .eq{font-size:clamp(1.3rem,8cqi,2.6rem)}}
+  #bTask .txt{font-weight:700;color:#475569;font-size:.95rem;line-height:1.35}
+  #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #board.erasing{cursor:cell}
+  #boardWrap{-webkit-user-select:none;user-select:none}
+  /* Doskani silliq ochish/yopish animatsiyasi */
+  #main{transition:max-width .6s cubic-bezier(.4,0,.2,1)}
+  .qgrid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  #boardSlot{display:grid;grid-template-rows:0fr;min-width:0;opacity:0;transform:translateY(24px) scale(.96);margin-top:0;
+    transition:grid-template-rows .6s cubic-bezier(.4,0,.2,1),opacity .45s ease,transform .6s cubic-bezier(.2,1.2,.4,1),margin-top .6s cubic-bezier(.4,0,.2,1)}
+  #boardSlot .slotInner{min-height:0;min-width:0;overflow:hidden;padding:4px 12px 28px;margin:-4px -12px -28px}
+  .qgrid.open #boardSlot{grid-template-rows:1fr;opacity:1;transform:none;margin-top:20px}
+  /* Keng ekran (kompyuter, planshet, gorizontal telefon): chapda savol, o‘ngda doska.
+     "wide"/"short" klasslarini JS ilovaning haqiqiy o‘lchamiga qarab qo‘yadi (burilgan rejimda ham to‘g‘ri). */
+  html.wide .qgrid{grid-template-columns:minmax(0,1fr) minmax(0,0fr);column-gap:0;transition:grid-template-columns .6s cubic-bezier(.4,0,.2,1),column-gap .6s cubic-bezier(.4,0,.2,1)}
+  html.wide .qgrid.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px}
+  html.wide.short .qgrid.open{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:12px}
+  html.wide #boardSlot{grid-template-rows:1fr;transform:translateX(60px) scale(.96);position:sticky;top:10px}
+  html.wide .qgrid.open #boardSlot{transform:none;margin-top:0}
+  /* Doska ekranga to‘liq sig‘adi: balandlik = ekran − doskaning boshlanish joyi */
+  html.wide .qgrid.open #boardWrap{height:max(240px,calc(var(--apph,800px) - var(--gridtop,120px) - 12px));display:flex;flex-direction:column}
+  html.wide .qgrid.open #bArea{flex:1;height:auto;min-height:150px}
+
+  #boardWrap.full{position:fixed;inset:8px;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:50;display:flex;flex-direction:column;height:auto!important}
+  html.rot #boardWrap.full{left:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-bottom))}
+  #boardWrap.full #bArea{flex:1;height:auto;min-height:0}
+  .tool{width:2.5rem;height:2.5rem;border-radius:.75rem;background:#f1f5f9;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .1s,box-shadow .15s,background .15s}
+  .tool:hover{background:#e2e8f0}
+  .tool:active{transform:scale(.9)}
+  .tool.on{background:#ede9fe;box-shadow:0 0 0 3px #8b5cf6}
+  .swatch{flex:none;width:2.1rem;height:2.1rem;border-radius:999px;border:3px solid #fff;box-shadow:0 0 0 2px #e2e8f0;transition:transform .1s,box-shadow .15s}
+  .swatch.on{transform:scale(1.12);box-shadow:0 0 0 3px #8b5cf6}
+
+  /* ===== Past ekran (gorizontal telefon → televizor): ixcham rejim ===== */
+  html.short #scroller{padding-top:.5rem}
+  html.short #topbar{margin-bottom:.4rem}
+  html.short .hbtn,html.short #boardToggle{height:2.3rem;min-width:2.3rem;font-size:1.05rem}
+  html.short #dots{margin-bottom:.5rem}
+  html.short #dots{gap:.2rem}
+  html.short #dots .dot{width:1.55rem;height:1.55rem;font-size:.72rem}
+  html.short #card{padding:.85rem 1rem}
+  html.short .qeq{margin:.5rem 0}
+  html.short #qBody>p:not(.qtxt){font-size:.95rem}
+  html.short #card .flex.mb-4{margin-bottom:.5rem}
+  html.short #card #opts{margin-top:.75rem;gap:.6rem}
+  html.short .opt{padding:.55rem .4rem}
+  html.short #card #pad{margin-top:.75rem;max-width:none}
+  html.short #display{font-size:1.7rem;padding:.4rem 1rem;min-height:0}
+  html.short #keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;margin-top:.5rem}
+  html.short .key{font-size:1.4rem;padding:.35rem 0;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  html.short #checkBtn{font-size:1.3rem;padding:.45rem 0;margin-top:.55rem}
+  html.short .road{height:96px}
+  html.short .road .car{top:18px}
+  html.short .road .car .em{font-size:32px}
+  html.short #boardWrap{padding:.6rem}
+  /* Doskaning tepasi bitta qatorga yig‘iladi */
+  html.short #bTop{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin-bottom:.4rem}
+  html.short #bHead,html.short #bTools{display:contents}
+  html.short #bHead h3,html.short #bHint,html.short #bTools>span{display:none}
+  html.short #bWin{order:2;margin-left:auto}
+  html.short .tool{width:2rem;height:2rem;font-size:1rem;border-radius:.6rem}
+  html.short .swatch{width:1.7rem;height:1.7rem}
+  html.short #bTask{padding:4px 10px 6px}
+  html.short #bTask{display:flex;align-items:center;gap:.5rem}
+  html.short #bTask .bLbl{margin:0;flex:none}
+  html.short #bTask .bLblTxt{display:none}
+  html.short #bTask .eq,html.short #bTask .txt{flex:1;min-width:0}
+  html.short #bTask .txt{font-size:.8rem;line-height:1.3}
+  @supports (font-size:1cqi){html.short #bTask .eq{font-size:clamp(1.1rem,7cqi,1.9rem)}}
+</style>
+</head>
+<body>
+<!-- #app: butun ilova. "Burish" rejimida aynan shu blok 90° buriladi -->
+<div id="app">
+<!-- Fon: suzib yuruvchi belgilar -->
+<div id="bg" aria-hidden="true"></div>
+<!-- Konfetti va xabarlar qatlami -->
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<div id="scroller">
+<main id="main" class="relative z-10 max-w-3xl mx-auto">
+  <!-- Yuqori panel -->
+  <header id="topbar" class="flex items-center justify-between gap-2">
+    <a href="../" class="hbtn fun text-violet-600 font-semibold" style="width:auto;padding:0 .9rem" title="Darslar">←<span class="hidden sm:inline">&nbsp;Darslar</span></a>
+    <div id="topRight" class="flex items-center gap-1.5 sm:gap-2 justify-end">
+      <button id="boardToggle" class="hidden btn3d fun bg-gradient-to-r from-sky-500 to-violet-500 text-white font-bold rounded-2xl"></button>
+      <div id="starBox" class="hbtn fun hidden text-amber-500 font-bold" style="width:auto;padding:0 .8rem">⭐&nbsp;<span id="score">0</span></div>
+      <button id="rotBtn" class="hbtn hidden" title="Ekranni burish (gorizontal / vertikal)">
+        <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M4 14a8 8 0 0 0 7 7"/><path d="M8.5 21.2 11 21l-.3-2.5"/><path d="M20 10a8 8 0 0 0-5.5-6.7"/></svg>
+      </button>
+      <button id="fsBtn" class="hbtn" title="To‘liq ekran"></button>
+      <button id="soundBtn" class="hbtn" title="Ovoz">🔊</button>
+    </div>
+  </header>
+
+  <!-- ===== BOSHLASH EKRANI ===== -->
+  <section id="start">
+    <div class="text-center rise">
+      <div class="inline-flex gap-2 mb-3">
+        <span class="bg-violet-500 text-white text-sm font-extrabold px-3 py-1 rounded-full">4-sinf</span>
+        <span class="bg-amber-400 text-white text-sm font-extrabold px-3 py-1 rounded-full">➗ Matematika</span>
+      </div>
+      <h1 class="fun text-4xl sm:text-6xl font-bold leading-tight bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">Tarkibli tenglamalarni yechish</h1>
+    </div>
+
+    <div class="flex items-end justify-center gap-3 mt-6 rise" style="animation-delay:.1s">
+      <div class="text-7xl bob">🦉</div>
+      <div class="relative bg-white rounded-3xl rounded-bl-none px-5 py-3 shadow-lg fun text-lg text-slate-700 max-w-xs">
+        Salom! Bugun tenglamalar sirini birga ochamiz! 🔍
+      </div>
+    </div>
+
+    <!-- Yodda tut -->
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-6 mt-6 rise" style="animation-delay:.2s">
+      <h2 class="fun text-2xl font-bold text-violet-600 mb-4">📌 Yodda tut!</h2>
+      <div class="grid sm:grid-cols-2 gap-3 text-[15px]" id="rules"></div>
+    </div>
+
+    <!-- Usul -->
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-6 mt-5 rise" style="animation-delay:.3s">
+      <h2 class="fun text-2xl font-bold text-pink-500 mb-4">🪄 Qanday yechamiz?</h2>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200"><div class="text-3xl">📦</div><p class="font-bold text-slate-700 mt-1">1. Murakkab qismni bitta <span class="text-violet-600">“quti”</span> deb olamiz</p></div>
+        <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200"><div class="text-3xl">🔎</div><p class="font-bold text-slate-700 mt-1">2. Avval qutini, keyin <span class="xv">x</span> ni topamiz</p></div>
+        <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-200"><div class="text-3xl">✅</div><p class="font-bold text-slate-700 mt-1">3. Javobni o‘rniga qo‘yib tekshiramiz</p></div>
+      </div>
+      <div class="mt-4 bg-violet-50 rounded-2xl p-4 fun text-xl sm:text-2xl text-center text-slate-700">
+        <span class="qwrap">(<span class="xv">x</span> + 5)</span> · 3 = 24 &nbsp;→&nbsp; <span class="qbox"></span> · 3 = 24 &nbsp;→&nbsp; <span class="qbox"></span> = 8 &nbsp;→&nbsp; <span class="xv">x</span> = 3
+      </div>
+    </div>
+
+    <!-- Boshlash -->
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-6 mt-5 text-center rise" style="animation-delay:.4s">
+      <p class="font-bold text-slate-600">10 ta savol: <span class="text-sky-600">📝 6 ta test</span> va <span class="text-pink-500">✏️ 4 ta javob yozish</span></p>
+      <input id="nameInp" maxlength="20" placeholder="Ismingni yoz…" class="fun mt-4 w-full max-w-xs text-center text-xl border-4 border-violet-200 focus:border-violet-400 outline-none rounded-2xl px-4 py-2">
+      <div><button id="startBtn" class="btn3d fun mt-4 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-2xl font-bold px-10 py-3 rounded-2xl">Boshladik! 🚀</button></div>
+    </div>
+  </section>
+
+  <!-- ===== SAVOLLAR EKRANI ===== -->
+  <section id="quiz" class="hidden">
+    <div id="qgrid" class="qgrid">
+    <div id="leftCol" class="min-w-0">
+    <div id="dots" class="flex justify-center flex-wrap gap-1.5 sm:gap-2"></div>
+    <div id="card" class="bg-white rounded-3xl shadow-xl min-w-0">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span id="qNum" class="fun text-slate-400 font-bold tracking-widest text-sm"></span>
+        <span id="qType" class="text-sm font-extrabold px-3 py-1 rounded-full"></span>
+        <span id="qReview" class="hidden text-sm font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-700">🔁 Takrorlash · Harakatga doir masala</span>
+      </div>
+      <div id="qBody"></div>
+
+      <!-- Test variantlari -->
+      <div id="opts" class="grid grid-cols-2 gap-3 sm:gap-4 mt-6"></div>
+
+      <!-- Kalkulyator -->
+      <div id="pad" class="mt-6 max-w-sm mx-auto">
+        <div id="display" class="fun bg-slate-800 text-lime-300 font-semibold rounded-2xl text-right shadow-inner"></div>
+        <div class="grid grid-cols-3 gap-3 mt-3" id="keys"></div>
+        <button id="checkBtn" class="btn3d fun w-full mt-3 bg-emerald-500 text-white text-2xl font-bold py-3 rounded-2xl">Tekshirish ✓</button>
+      </div>
+
+      <!-- Natija va yechim -->
+      <div id="fb" class="hidden mt-6"></div>
+      <div id="sol" class="hidden mt-4"></div>
+      <div class="text-center"><button id="nextBtn" class="hidden btn3d fun mt-6 bg-violet-500 text-white text-2xl font-bold px-10 py-3 rounded-2xl"></button></div>
+    </div>
+    </div><!-- /#leftCol -->
+
+    <!-- ===== QORALAMA DOSKA ===== -->
+    <!-- Doska yopiq turadi; tepadagi tugma bosilganda silliq ochiladi -->
+    <div id="boardSlot" inert>
+    <div class="slotInner">
+    <aside id="boardWrap" class="bg-white rounded-3xl shadow-xl p-3 sm:p-4 min-w-0">
+      <div id="bTop">
+      <div id="bHead" class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="fun text-xl sm:text-2xl font-bold text-slate-700">📝 Qoralama doska</h3>
+        <div id="bWin" class="flex gap-1.5">
+          <button id="bFull" class="tool" title="Doskani kattalashtirish">⤢</button>
+          <button id="bCloseBtn" class="tool" title="Doskani yopish">✕</button>
+        </div>
+      </div>
+      <div id="bTools" class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2">
+        <div class="flex gap-1.5" id="bColors"></div>
+        <span class="w-px h-8 bg-slate-200 mx-0.5"></span>
+        <div class="flex gap-1.5" id="bSizes"></div>
+        <span class="w-px h-8 bg-slate-200 mx-0.5"></span>
+        <button id="bEraser" class="tool" title="O‘chirg‘ich">🧽</button>
+        <button id="bUndo" class="tool" title="Ortga qaytarish">↶</button>
+        <button id="bClear" class="tool" title="Hammasini tozalash">🗑️</button>
+      </div>
+      </div>
+      <div id="bArea">
+        <div id="bTask"></div>
+        <div id="bPaper"><canvas id="board"></canvas></div>
+      </div>
+      <p id="bHint" class="text-xs sm:text-sm font-bold text-slate-400 mt-2 text-center">Barmoq, qalam yoki sichqoncha bilan shu yerda hisobla ✍️</p>
+    </aside>
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== NATIJA EKRANI ===== -->
+  <section id="result" class="hidden">
+    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 text-center">
+      <div id="resStars" class="text-6xl sm:text-7xl flex justify-center gap-3"></div>
+      <h2 id="resTitle" class="fun text-3xl sm:text-4xl font-bold text-violet-600 mt-4"></h2>
+      <p id="resText" class="text-xl text-slate-600 mt-2"></p>
+      <div id="resList" class="text-left mt-6 space-y-2"></div>
+      <button id="againBtn" class="btn3d fun mt-6 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-2xl font-bold px-10 py-3 rounded-2xl">Qaytadan 🔄</button>
+    </div>
+  </section>
+</main>
+</div><!-- /#scroller -->
+</div><!-- /#app -->
+
+<script>
+/* ================== SAVOLLAR ================== */
+const RULES = [
+  ['➕','Noma’lum qo‘shiluvchi','= yig‘indi − ma’lum qo‘shiluvchi'],
+  ['➖','Noma’lum kamayuvchi','= ayirma + ayriluvchi'],
+  ['➖','Noma’lum ayriluvchi','= kamayuvchi − ayirma'],
+  ['✖️','Noma’lum ko‘paytuvchi','= ko‘paytma : ma’lum ko‘paytuvchi'],
+  ['➗','Noma’lum bo‘linuvchi','= bo‘linma · bo‘luvchi'],
+  ['➗','Noma’lum bo‘luvchi','= bo‘linuvchi : bo‘linma'],
+];
+const R = {
+  qosh:'Noma’lum qo‘shiluvchi = yig‘indi − ma’lum qo‘shiluvchi',
+  kam:'Noma’lum kamayuvchi = ayirma + ayriluvchi',
+  ayr:'Noma’lum ayriluvchi = kamayuvchi − ayirma',
+  kop:'Noma’lum ko‘paytuvchi = ko‘paytma : ma’lum ko‘paytuvchi',
+  bln:'Noma’lum bo‘linuvchi = bo‘linma · bo‘luvchi',
+  blv:'Noma’lum bo‘luvchi = bo‘linuvchi : bo‘linma',
+};
+const box = t => ({r:`${t} ni bitta “quti” deb olamiz.`});
+
+const QUESTIONS = [
+  {type:'test', eq:'(x + 4) · 2 = 20', ans:6, opts:[6,10,14,16], steps:[
+    {...box('(x + 4)'), l:['«(x + 4)» · 2 = 20','□ · 2 = 20']},
+    {r:R.kop, l:['x + 4 = 20 : 2','x + 4 = 10']},
+    {r:R.qosh, l:['x = 10 − 4','x = 6']}],
+    check:'(6 + 4) · 2 = 10 · 2 = 20'},
+
+  {type:'test', eq:'x · 3 − 4 = 20', ans:8, opts:[8,24,7,6], steps:[
+    {...box('x · 3'), l:['«x · 3» − 4 = 20','□ − 4 = 20']},
+    {r:R.kam, l:['x · 3 = 20 + 4','x · 3 = 24']},
+    {r:R.kop, l:['x = 24 : 3','x = 8']}],
+    check:'8 · 3 − 4 = 24 − 4 = 20'},
+
+  {type:'write', eq:'x : 4 + 6 = 11', ans:20, steps:[
+    {...box('x : 4'), l:['«x : 4» + 6 = 11','□ + 6 = 11']},
+    {r:R.qosh, l:['x : 4 = 11 − 6','x : 4 = 5']},
+    {r:R.bln, l:['x = 5 · 4','x = 20']}],
+    check:'20 : 4 + 6 = 5 + 6 = 11'},
+
+  {type:'test', eq:'30 : (x − 4) = 5', ans:10, opts:[10,6,2,9], steps:[
+    {...box('(x − 4)'), l:['30 : «(x − 4)» = 5','30 : □ = 5']},
+    {r:R.blv, l:['x − 4 = 30 : 5','x − 4 = 6']},
+    {r:R.kam, l:['x = 6 + 4','x = 10']}],
+    check:'30 : (10 − 4) = 30 : 6 = 5'},
+
+  {type:'write', eq:'5 · (x + 3) = 40', ans:5, steps:[
+    {...box('(x + 3)'), l:['5 · «(x + 3)» = 40','5 · □ = 40']},
+    {r:R.kop, l:['x + 3 = 40 : 5','x + 3 = 8']},
+    {r:R.qosh, l:['x = 8 − 3','x = 5']}],
+    check:'5 · (5 + 3) = 5 · 8 = 40'},
+
+  {type:'test', eq:'(x − 6) : 2 = 9', ans:24, opts:[24,18,12,3], steps:[
+    {...box('(x − 6)'), l:['«(x − 6)» : 2 = 9','□ : 2 = 9']},
+    {r:R.bln, l:['x − 6 = 9 · 2','x − 6 = 18']},
+    {r:R.kam, l:['x = 18 + 6','x = 24']}],
+    check:'(24 − 6) : 2 = 18 : 2 = 9'},
+
+  {type:'test', eq:'40 − x · 3 = 19', ans:7, opts:[7,21,6,9], steps:[
+    {...box('x · 3'), l:['40 − «x · 3» = 19','40 − □ = 19']},
+    {r:R.ayr, l:['x · 3 = 40 − 19','x · 3 = 21']},
+    {r:R.kop, l:['x = 21 : 3','x = 7']}],
+    check:'40 − 7 · 3 = 40 − 21 = 19'},
+
+  {type:'write', eq:'(60 − x) : 5 = 7', ans:25, steps:[
+    {...box('(60 − x)'), l:['«(60 − x)» : 5 = 7','□ : 5 = 7']},
+    {r:R.bln, l:['60 − x = 7 · 5','60 − x = 35']},
+    {r:R.ayr, l:['x = 60 − 35','x = 25']}],
+    check:'(60 − 25) : 5 = 35 : 5 = 7'},
+
+  {type:'test', review:true, scene:'same', unit:'km', ans:120, opts:[120,240,360,90],
+    text:'Ikki avtomobil bir joydan <b>bir yo‘nalishda</b> yo‘lga chiqdi. Tezliklari <b>60 km/soat</b> va <b>30 km/soat</b>. <b>4 soatdan</b> keyin ular orasi necha km bo‘ladi?',
+    steps:[
+      {r:'Bir yo‘nalishda ketganda tezroq mashina har soatda tezliklar <b>ayirmasi</b> qadar oldinga o‘tib ketadi.', l:['60 − 30 = 30 (km/soat)']},
+      {r:'4 soatda oradagi masofa:', l:['30 · 4 = 120 (km)']},
+      {r:'Boshqa usul: har biri 4 soatda qancha yurganini topib, ayiramiz.', l:['60 · 4 = 240 (km)','30 · 4 = 120 (km)','240 − 120 = 120 (km)']}],
+    final:'120 km'},
+
+  {type:'write', review:true, scene:'opp', unit:'km', ans:500,
+    text:'Ikki avtomobil orasi <b>20 km</b> bo‘lgan joylardan <b>qarama-qarshi yo‘nalishda</b> <b>80 km/soat</b> va <b>80 km/soat</b> tezlikda yo‘lga chiqdi. <b>3 soatdan</b> keyin ular orasidagi masofa necha km bo‘ladi?',
+    steps:[
+      {r:'Qarama-qarshi tomonga ketganda ular har soatda tezliklar <b>yig‘indisi</b> qadar uzoqlashadi.', l:['80 + 80 = 160 (km/soat)']},
+      {r:'3 soatda qancha uzoqlashadi:', l:['160 · 3 = 480 (km)']},
+      {r:'Boshida ular orasida 20 km bor edi, uni ham qo‘shamiz:', l:['480 + 20 = 500 (km)']}],
+    final:'500 km'},
+];
+
+/* ================== YORDAMCHILAR ================== */
+const $ = id => document.getElementById(id);
+const fmt = s => s.replace(/\bx\b/g,'<span class="xv">x</span>')
+  .replace(/«(.+?)»/g,'<span class="qwrap">$1</span>')
+  .replace(/□/g,'<span class="qbox"></span>');
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+const PRAISE = ['Barakalla! 🎉','Zo‘r! 🌟','Ofarin! 👏','Juda yaxshi! 💪','Sen daho ekansan! 🧠','A’lo! 🏆'];
+const CHEER  = ['Hechqisi yo‘q, yechimni ko‘rib olamiz! 💡','Xato — o‘rganishning bir qismi! 🌱','Keyingisida albatta topasan! 💪'];
+
+/* Ovoz (WebAudio) */
+let soundOn = true, actx;
+function tone(freq, start, dur, type='sine', vol=.18){
+  actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + start;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur);
+}
+function sfx(kind){
+  if(!soundOn) return;
+  try{
+    if(kind==='ok'){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,'triangle')); }
+    else if(kind==='bad'){ tone(220,0,.25,'square',.08); tone(180,.18,.3,'square',.08); }
+    else if(kind==='tap'){ tone(880,0,.05,'sine',.06); }
+    else if(kind==='win'){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3,'triangle')); }
+  }catch(e){}
+}
+$('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
+
+/* Konfetti */
+function confetti(n=70){
+  const colors = ['#f43f5e','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899','#facc15'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100+'%';
+    c.style.background = pickOne(colors);
+    c.style.animationDuration = (1.8+Math.random()*1.6)+'s';
+    c.style.animationDelay = Math.random()*.4+'s';
+    $('fx').appendChild(c);
+    setTimeout(()=>c.remove(), 4200);
+  }
+}
+
+/* Fon belgilari */
+(function(){
+  const sym = ['x','+','−','·',':','=','7','3','?','5','9','□'];
+  const cols = ['#7c3aed','#ec4899','#0ea5e9','#f59e0b','#10b981'];
+  let html = '';
+  for(let i=0;i<18;i++){
+    html += `<span class="floaty" style="left:${Math.random()*95}%;top:${Math.random()*95}%;font-size:${28+Math.random()*44}px;color:${pickOne(cols)};animation-delay:${-Math.random()*9}s;animation-duration:${7+Math.random()*6}s">${pickOne(sym)}</span>`;
+  }
+  $('bg').innerHTML = html;
+})();
+
+/* Qoidalar ro‘yxati */
+$('rules').innerHTML = RULES.map(([ic,a,b],i)=>`
+  <div class="flex items-start gap-3 rounded-2xl p-3 ${['bg-sky-50','bg-pink-50','bg-amber-50','bg-emerald-50','bg-violet-50','bg-orange-50'][i]}">
+    <span class="text-2xl">${ic}</span>
+    <div><div class="font-extrabold text-slate-800">${a}</div><div class="text-slate-600 font-bold">${b}</div></div>
+  </div>`).join('');
+
+/* ================== QORALAMA DOSKA ==================
+   Faqat doska ichida chiziladi: canvas'da touch-action:none, pointer capture,
+   bir vaqtda faqat bitta barmoq/qalam (kaft tegib ketsa chizmaydi). */
+const Board = (()=>{
+  const cv = $('board'), area = $('bPaper'), wrap = $('boardWrap'), ctx = cv.getContext('2d');
+  const COLORS = [['#1e293b','Qora'],['#2563eb','Ko‘k'],['#e11d48','Qizil'],['#16a34a','Yashil']];
+  const SIZES  = [[3,'Ingichka'],[6,'O‘rtacha'],[10,'Qalin']];
+  let strokes = [], backup = null, cur = null, activeId = null, rect = null;
+  let color = COLORS[0][0], size = SIZES[0][0], erasing = false, dpr = 1;
+
+  const mid = (a,b) => ({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
+  const lw = s => s.erase ? s.size*4 : s.size;   // o‘chirg‘ich kengroq
+
+  function style(s){
+    ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = ctx.fillStyle = s.erase ? '#000' : s.color;
+    ctx.lineWidth = lw(s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  }
+  function dot(s, p){ style(s); ctx.beginPath(); ctx.arc(p.x, p.y, lw(s)/2, 0, Math.PI*2); ctx.fill(); }
+
+  // To‘liq chiziqni chizish (qayta chizishda). Jonli chizish bilan bir xil yo‘l.
+  function drawStroke(s){
+    const p = s.pts;
+    if(p.length === 1){ dot(s, p[0]); return; }
+    style(s); ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y);
+    let m = mid(p[0], p[1]); ctx.lineTo(m.x, m.y);
+    for(let i=1; i<p.length-1; i++){ m = mid(p[i], p[i+1]); ctx.quadraticCurveTo(p[i].x, p[i].y, m.x, m.y); }
+    ctx.lineTo(p[p.length-1].x, p[p.length-1].y); ctx.stroke();
+  }
+  // Jonli chizish: faqat oxirgi bo‘lakni chizadi (tez va silliq)
+  function drawTail(s){
+    const p = s.pts, n = p.length;
+    style(s); ctx.beginPath();
+    if(n === 2){ const m = mid(p[0],p[1]); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo(m.x,m.y); }
+    else { const a = mid(p[n-3],p[n-2]), b = mid(p[n-2],p[n-1]); ctx.moveTo(a.x,a.y); ctx.quadraticCurveTo(p[n-2].x,p[n-2].y,b.x,b.y); }
+    ctx.stroke();
+  }
+  function redraw(){
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    strokes.forEach(drawStroke); if(cur) drawStroke(cur);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function resize(){
+    // clientWidth/Height — burilgan rejimda ham haqiqiy (burilmagan) o‘lcham
+    const w = area.clientWidth, h = area.clientHeight;
+    if(!w || !h) return;
+    dpr = Math.max(1, window.devicePixelRatio || 1);
+    const W = Math.round(w*dpr), H = Math.round(h*dpr);
+    if(cv.width === W && cv.height === H) return;
+    cv.width = W; cv.height = H;
+    redraw();   // o‘lcham o‘zgarsa ham yozuvlar saqlanadi
+  }
+  new ResizeObserver(resize).observe(area);
+  window.addEventListener('resize', resize);
+
+  // Barmoq/qalam nuqtasini doska koordinatasiga o‘tkazish.
+  // Burilgan rejimda (ilova 90° buriladi) koordinatalar ham mos ravishda aylantiriladi — chiziq aynan barmoq ostida chiqadi.
+  const pos = e => document.documentElement.classList.contains('rot')
+    ? {x: e.clientY - rect.top, y: rect.right - e.clientX}
+    : {x: e.clientX - rect.left, y: e.clientY - rect.top};
+
+  cv.addEventListener('pointerdown', e=>{
+    if(activeId !== null) return;                       // ikkinchi barmoqni e’tiborsiz qoldiramiz
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    activeId = e.pointerId; rect = cv.getBoundingClientRect();
+    cur = {color, size, erase: erasing, pts: [pos(e)]};
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    dot(cur, cur.pts[0]);
+  });
+  cv.addEventListener('pointermove', e=>{
+    if(e.pointerId !== activeId || !cur) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach(ev=>{
+      const p = pos(ev), l = cur.pts[cur.pts.length-1];
+      if(Math.hypot(p.x-l.x, p.y-l.y) < 0.8) return;   // juda yaqin nuqtalarni tashlaymiz
+      cur.pts.push(p); drawTail(cur);
+    });
+  });
+  function end(e){
+    if(e.pointerId !== activeId) return;
+    if(cur){
+      const p = cur.pts;
+      if(p.length > 1){ style(cur); ctx.beginPath(); const m = p.length===2 ? mid(p[0],p[1]) : mid(p[p.length-2],p[p.length-1]); ctx.moveTo(m.x,m.y); ctx.lineTo(p[p.length-1].x,p[p.length-1].y); ctx.stroke(); }
+      strokes.push(cur); backup = null; cur = null;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    activeId = null;
+  }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('lostpointercapture', end);
+  // Doska ustida sahifa aylanmasin / menyu chiqmasin
+  ['touchstart','touchmove','gesturestart','contextmenu'].forEach(t => cv.addEventListener(t, e=>e.preventDefault(), {passive:false}));
+
+  // Asboblar paneli
+  function paintTools(){
+    $('bColors').querySelectorAll('.swatch').forEach(b => b.classList.toggle('on', !erasing && b.dataset.c===color));
+    $('bSizes').querySelectorAll('.tool').forEach(b => b.classList.toggle('on', +b.dataset.s===size));
+    $('bEraser').classList.toggle('on', erasing);
+    cv.classList.toggle('erasing', erasing);
+  }
+  $('bColors').innerHTML = COLORS.map(([c,t])=>`<button class="swatch" title="${t}" data-c="${c}" style="background:${c}"></button>`).join('');
+  $('bSizes').innerHTML = SIZES.map(([s,t])=>`<button class="tool" title="${t}" data-s="${s}"><span style="width:${s+3}px;height:${s+3}px;border-radius:99px;background:#334155;display:block"></span></button>`).join('');
+  $('bColors').querySelectorAll('.swatch').forEach(b => b.onclick = ()=>{ color = b.dataset.c; erasing = false; paintTools(); });
+  $('bSizes').querySelectorAll('.tool').forEach(b => b.onclick = ()=>{ size = +b.dataset.s; paintTools(); });
+  $('bEraser').onclick = ()=>{ erasing = !erasing; paintTools(); };
+  function undo(){
+    if(strokes.length) strokes.pop();
+    else if(backup){ strokes = backup; backup = null; }   // tozalashni ham qaytarsa bo‘ladi
+    redraw();
+  }
+  $('bUndo').onclick = undo;
+  $('bClear').onclick = ()=>{ if(!strokes.length) return; backup = strokes; strokes = []; redraw(); };
+
+  function setFull(on){
+    wrap.classList.toggle('full', on);
+    document.body.style.overflow = on ? 'hidden' : '';
+    $('bFull').textContent = on ? '⤡' : '⤢';
+    $('bFull').title = on ? 'Doskani kichraytirish' : 'Doskani kattalashtirish';
+    requestAnimationFrame(resize);
+  }
+  $('bFull').onclick = ()=> setFull(!wrap.classList.contains('full'));
+
+  // Ochish / yopish: tepadagi tugma bilan, silliq animatsiya bilan
+  let isOpen = false;
+  function paintToggle(){
+    $('boardToggle').innerHTML = isOpen
+      ? '✕ <span class="hidden sm:inline">Doskani </span>yopish'
+      : '✏️ <span class="hidden sm:inline">Doskani </span>ochish';
+  }
+  function setOpen(on){
+    isOpen = on;
+    if(!on && wrap.classList.contains('full')) setFull(false);
+    $('qgrid').classList.toggle('open', on);
+    $('boardSlot').inert = !on;
+    // Kompyuterda sahifa ham silliq kengayadi: chapda savol, o‘ngda doska
+    const quiz = !$('quiz').classList.contains('hidden');
+    $('main').classList.toggle('max-w-6xl', on && quiz);
+    $('main').classList.toggle('max-w-3xl', !(on && quiz));
+    paintToggle();
+    // Telefonda doska savol ostida ochiladi — unga silliq suriladi
+    if(on && !document.documentElement.classList.contains('wide')) setTimeout(()=>$('boardSlot').scrollIntoView({behavior:'smooth', block:'start'}), 350);
+  }
+  $('boardToggle').onclick = ()=> setOpen(!isOpen);
+  $('bCloseBtn').onclick = ()=> setOpen(false);
+  paintToggle();
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape' && wrap.classList.contains('full')){ setFull(false); e.stopImmediatePropagation(); return; }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && !$('quiz').classList.contains('hidden')){ e.preventDefault(); undo(); }
+  });
+  paintTools();
+
+  return {
+    reset(){ strokes = []; backup = null; cur = null; activeId = null; redraw(); },
+    // Joriy misolni doskaning tepasiga yozib qo‘yadi (har savolda avtomatik yangilanadi)
+    setTask(num, q){
+      const t = $('bTask');
+      t.innerHTML = `<div class="bLbl flex items-center gap-2 mb-1">
+          <span class="fun text-xs font-bold bg-violet-500 text-white px-2.5 py-0.5 rounded-full whitespace-nowrap">${num}-misol</span>
+          <span class="bLblTxt text-xs font-bold text-violet-400">${q.eq ? 'Tenglamani yech:' : 'Masalani yech:'}</span></div>
+        ${q.eq ? `<div class="eq">${fmt(q.eq)}</div>` : `<div class="txt">${q.text}</div>`}`;
+      t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+      requestAnimationFrame(resize);
+    },
+    exitFull(){ if(wrap.classList.contains('full')) setFull(false); },
+    close(){ setOpen(false); },
+    isOpen: () => isOpen,
+  };
+})();
+
+/* ================== EKRAN: moslashuv, to‘liq ekran, burish ================== */
+const ROOT = document.documentElement;
+const isRot = () => ROOT.classList.contains('rot');
+
+function scrollTopApp(){
+  if(isRot()) $('scroller').scrollTo({top:0, behavior:'smooth'});
+  else window.scrollTo({top:0, behavior:'smooth'});
+}
+
+let toastTimer;
+function toast(msg, ms=2600){
+  const t = $('toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+// Ilovaning haqiqiy kengligi/balandligiga qarab joylashuvni tanlaymiz.
+// (Burilgan rejimda brauzer o‘lchami "tik" qoladi, shuning uchun CSS media query emas, JS hisoblaydi.)
+function layout(){
+  if(isRot() && window.innerWidth > window.innerHeight) setRot(false, true); // telefon o‘zi gorizontal bo‘lsa, sun’iy burish kerak emas
+  const W = isRot() ? window.innerHeight : document.documentElement.clientWidth;
+  const H = isRot() ? window.innerWidth  : window.innerHeight;
+  ROOT.style.setProperty('--apph', H + 'px');
+  ROOT.classList.toggle('wide', W >= 620);
+  ROOT.classList.toggle('short', H < 560);
+  // Doska qayerdan boshlanishi (ekranga to‘liq sig‘ishi uchun)
+  let el = $('qgrid'), top = 0;
+  while(el && el !== document.body && el.id !== 'app'){ top += el.offsetTop; el = el.offsetParent; }
+  if(top) ROOT.style.setProperty('--gridtop', top + 'px');
+}
+window.addEventListener('resize', ()=>requestAnimationFrame(layout));
+window.addEventListener('orientationchange', ()=>setTimeout(layout, 250));
+if(window.visualViewport) visualViewport.addEventListener('resize', ()=>requestAnimationFrame(layout));
+
+/* To‘liq ekran (televizorga ulanganda ekran to‘liq foydalaniladi) */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+async function enterFS(){
+  const el = document.documentElement;
+  try{
+    if(el.requestFullscreen) await el.requestFullscreen({navigationUI:'hide'});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    return true;
+  }catch(e){ return false; }
+}
+async function exitFS(){
+  try{
+    if(document.exitFullscreen) await document.exitFullscreen();
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }catch(e){}
+}
+const ICON_FS_ON  = '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICON_FS_OFF = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function paintFS(){
+  const on = !!fsEl();
+  $('fsBtn').innerHTML = on ? ICON_FS_OFF : ICON_FS_ON;
+  $('fsBtn').title = on ? 'To‘liq ekrandan chiqish' : 'To‘liq ekran';
+  $('fsBtn').classList.toggle('on', on);
+  setTimeout(layout, 200);
+}
+$('fsBtn').onclick = async ()=>{
+  if(!fsSupported()){
+    toast('📱 iPhone’da: Safari’da <b>Ulashish ⤴ → “Bosh ekranga qo‘shish”</b> ni bosing va saytni o‘sha belgidan oching — u to‘liq ekranda ochiladi.', 6500);
+    return;
+  }
+  if(fsEl()) exitFS(); else if(await enterFS()) toast('📺 To‘liq ekran yoqildi');
+};
+document.addEventListener('fullscreenchange', paintFS);
+document.addEventListener('webkitfullscreenchange', paintFS);
+paintFS();
+
+/* Ekranni burish: gorizontal ⇄ vertikal.
+   1) Imkon bo‘lsa (Android Chrome) — haqiqiy ekran yo‘nalishi qulflanadi (to‘liq ekranda).
+   2) Bo‘lmasa (iPhone va boshqalar) — ilovaning o‘zi 90° buriladi, doska ham to‘g‘ri ishlaydi. */
+function setRot(on, silent){
+  ROOT.classList.toggle('rot', on);
+  $('rotBtn').classList.toggle('on', on);
+  if(!silent) requestAnimationFrame(()=>{ layout(); scrollTopApp(); });
+}
+$('rotBtn').onclick = async ()=>{
+  if(isRot()){ setRot(false); toast('↕️ Vertikal rejim'); return; }
+  const landscapeNow = window.innerWidth > window.innerHeight;
+  const want = landscapeNow ? 'portrait' : 'landscape';
+  const so = screen.orientation;
+  if(so && so.lock){
+    try{
+      if(!fsEl() && fsSupported()) await enterFS();   // Android'da qulflash faqat to‘liq ekranda ishlaydi
+      await so.lock(want);
+      toast(want === 'landscape' ? '↔️ Gorizontal rejim' : '↕️ Vertikal rejim');
+      return;
+    }catch(e){ /* qulflab bo‘lmadi — 2-usulga o‘tamiz */ }
+  }
+  if(!landscapeNow){ setRot(true); toast('↔️ Gorizontal rejim — telefonni yon tomonga burib ushlang'); }
+  else toast('↕️ Vertikal qilish uchun telefonni tik ushlang');
+};
+// Burish tugmasi faqat telefon/kichik planshetlarda kerak
+if(matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820) $('rotBtn').classList.remove('hidden');
+
+layout();
+
+/* ================== HOLAT ================== */
+let idx = 0, score = 0, answered = false, input = '', results = [], playerName = '';
+
+function show(id){
+  ['start','quiz','result'].forEach(s => $(s).classList.toggle('hidden', s!==id));
+  $('starBox').classList.toggle('hidden', id==='start');
+  $('boardToggle').classList.toggle('hidden', id!=='quiz');
+  if(id!=='quiz') Board.close();   // doska faqat savollar ekranida
+  layout();
+  scrollTopApp();
+}
+
+function renderDots(){
+  $('dots').innerHTML = QUESTIONS.map((_,i)=>{
+    let cls = 'bg-white/70 text-slate-400';
+    if(results[i]===true) cls = 'bg-emerald-400 text-white';
+    else if(results[i]===false) cls = 'bg-rose-400 text-white';
+    if(i===idx) cls += ' ring-4 ring-violet-400 scale-110';
+    return `<div class="dot fun w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold shadow ${cls}">${i+1}</div>`;
+  }).join('');
+}
+
+function scene(kind){
+  if(kind==='same') return `
+    <div class="road mt-4">
+      <div class="car sA"><span class="lbl">60 km/soat</span><span class="em flip">🚗</span></div>
+      <div class="car sB" style="top:62px"><span class="lbl">30 km/soat</span><span class="em flip">🚙</span></div>
+      <div class="absolute left-2 bottom-1 text-white/80 text-xs font-bold z-10">🏁 Start</div>
+    </div>`;
+  return `
+    <div class="road mt-4">
+      <div class="car oL"><span class="lbl">80 km/soat</span><span class="em">🚗</span></div>
+      <div class="car oR"><span class="lbl">80 km/soat</span><span class="em flip">🚙</span></div>
+      <div class="absolute bottom-1 text-white/90 text-xs font-bold z-10" style="left:40%">↔ boshida 20 km</div>
+    </div>`;
+}
+
+function render(){
+  const q = QUESTIONS[idx];
+  answered = false; input = '';
+  Board.reset();
+  Board.setTask(idx+1, q);  renderDots();
+  $('qNum').textContent = `${idx+1} / ${QUESTIONS.length}-SAVOL`;
+  const isTest = q.type==='test';
+  $('qType').textContent = isTest ? '📝 Test' : '✏️ Javobni yoz';
+  $('qType').className = 'text-sm font-extrabold px-3 py-1 rounded-full ' + (isTest ? 'bg-sky-100 text-sky-700' : 'bg-pink-100 text-pink-600');
+  $('qReview').classList.toggle('hidden', !q.review);
+
+  $('qBody').innerHTML = q.eq
+    ? `<p class="text-lg font-bold text-slate-500">Tenglamani yeching va <span class="xv">x</span> ni toping:</p>
+       <div class="qeq fun font-bold text-slate-800 text-center pop">${fmt(q.eq)}</div>`
+    : `<p class="qtxt fun font-semibold text-violet-600 leading-snug">${q.text}</p>${scene(q.scene)}`;
+
+  // Test
+  $('opts').classList.toggle('hidden', !isTest);
+  $('pad').classList.toggle('hidden', isTest);
+  if(isTest){
+    const colors = ['bg-sky-400','bg-amber-400','bg-pink-400','bg-emerald-400'];
+    $('opts').innerHTML = shuffle(q.opts).map((v,i)=>`
+      <button class="opt btn3d fun ${colors[i]} text-white font-bold rounded-2xl flex items-center justify-center gap-3 pop" style="animation-delay:${i*.07}s" data-v="${v}">
+        <span class="bg-white/30 rounded-xl w-9 h-9 text-xl flex items-center justify-center">${'ABCD'[i]}</span>
+        ${q.unit ? v+' '+q.unit : '<span>x = '+v+'</span>'}
+      </button>`).join('');
+    $('opts').querySelectorAll('.opt').forEach(b => b.onclick = () => answerTest(b));
+  } else {
+    updateDisplay();
+  }
+
+  $('fb').classList.add('hidden'); $('sol').classList.add('hidden'); $('nextBtn').classList.add('hidden');
+  $('card').classList.remove('rise'); void $('card').offsetWidth; $('card').classList.add('rise');
+}
+
+/* Kalkulyator */
+const KEYS = ['1','2','3','4','5','6','7','8','9','C','0','⌫'];
+$('keys').innerHTML = KEYS.map(k=>{
+  const c = k==='C' ? 'bg-rose-400 text-white' : k==='⌫' ? 'bg-amber-300 text-amber-900' : 'bg-white text-slate-700 border-2 border-slate-100';
+  return `<button class="key btn3d fun ${c} font-bold rounded-2xl" data-k="${k}">${k}</button>`;
+}).join('');
+$('keys').querySelectorAll('button').forEach(b => b.onclick = () => press(b.dataset.k));
+$('checkBtn').onclick = answerWrite;
+
+function press(k){
+  if(answered) return;
+  sfx('tap');
+  if(k==='C') input = '';
+  else if(k==='⌫') input = input.slice(0,-1);
+  else if(input.length < 6) input = (input==='0' ? '' : input) + k;
+  updateDisplay();
+}
+function updateDisplay(){
+  const q = QUESTIONS[idx];
+  const val = input || '<span class="text-slate-500">?</span>';
+  const caret = answered ? '' : '<span class="caret"></span>';
+  $('display').innerHTML = q.unit
+    ? `${val}${caret} <span class="text-slate-400 text-2xl">${q.unit}</span>`
+    : `<span class="text-pink-300">x</span> = ${val}${caret}`;
+}
+
+/* Javob tekshirish */
+function answerTest(btn){
+  if(answered) return;
+  const q = QUESTIONS[idx], v = +btn.dataset.v, ok = v===q.ans;
+  $('opts').querySelectorAll('.opt').forEach(b=>{
+    if(+b.dataset.v===q.ans) b.classList.add('correct');
+    else if(b===btn) b.classList.add('wrong','shake');
+    else b.classList.add('dim');
+  });
+  finish(ok, v);
+}
+function answerWrite(){
+  if(answered) return;
+  if(!input){ $('display').classList.remove('wiggle'); void $('display').offsetWidth; $('display').classList.add('wiggle'); return; }
+  const q = QUESTIONS[idx], v = +input, ok = v===q.ans;
+  $('display').classList.add(ok ? 'ring-4' : 'shake');
+  $('display').classList.toggle('ring-emerald-400', ok);
+  setTimeout(()=>$('display').classList.remove('ring-4','ring-emerald-400','shake'), 900);
+  finish(ok, v);
+}
+
+function finish(ok, given){
+  answered = true;
+  const q = QUESTIONS[idx];
+  results[idx] = ok;
+  q.given = given;
+  if(q.type==='write') updateDisplay();
+  if(ok){
+    score++; $('score').textContent = score;
+    const sb = $('starBox'); sb.classList.remove('jump'); void sb.offsetWidth; sb.classList.add('jump');
+    sfx('ok'); confetti();
+  } else sfx('bad');
+  renderDots();
+
+  const ansText = q.unit ? `${q.ans} ${q.unit}` : `x = ${q.ans}`;
+  $('fb').className = 'mt-6 pop rounded-2xl p-4 flex items-center gap-4 ' + (ok ? 'bg-emerald-50 border-4 border-emerald-300' : 'bg-rose-50 border-4 border-rose-300');
+  $('fb').innerHTML = `
+    <div class="text-5xl bob">${ok ? '🦉' : '🤗'}</div>
+    <div>
+      <div class="fun text-2xl font-bold ${ok ? 'text-emerald-600' : 'text-rose-500'}">${ok ? pickOne(PRAISE) : pickOne(CHEER)}</div>
+      ${ok ? '' : `<div class="font-bold text-slate-600">To‘g‘ri javob: <span class="fun text-xl text-emerald-600">${fmt(ansText)}</span></div>`}
+    </div>`;
+
+  // Yechim
+  let html = `<div class="bg-violet-50 rounded-3xl p-4 sm:p-5 border-2 border-violet-100">
+    <h3 class="fun text-2xl font-bold text-violet-600 mb-3">📖 Yechim</h3><div class="space-y-3">`;
+  let d = 0;
+  q.steps.forEach((s,i)=>{
+    html += `<div class="step bg-white rounded-2xl p-3 sm:p-4 shadow-sm flex gap-3" style="animation-delay:${d}s">
+      <div class="fun shrink-0 w-9 h-9 rounded-full bg-violet-500 text-white font-bold flex items-center justify-center">${i+1}</div>
+      <div class="min-w-0"><div class="font-bold text-slate-500 text-[15px]">${fmt(s.r)}</div>
+        ${s.l.map(l=>`<div class="fun text-2xl sm:text-3xl font-semibold text-slate-800 mt-1">${fmt(l)}</div>`).join('')}
+      </div></div>`;
+    d += .45;
+  });
+  if(q.check){
+    html += `<div class="step bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 sm:p-4" style="animation-delay:${d}s">
+      <div class="font-bold text-emerald-700 text-[15px]">✅ Tekshiramiz: <span class="xv">x</span> o‘rniga ${q.ans} ni qo‘yamiz</div>
+      <div class="fun text-xl sm:text-2xl font-semibold text-slate-800 mt-1">${q.check} ✓</div></div>`;
+    d += .45;
+  }
+  html += `<div class="step text-center" style="animation-delay:${d}s">
+      <span class="fun inline-block bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-2xl sm:text-3xl font-bold px-6 py-2 rounded-2xl shadow-lg">Javob: ${q.final || 'x = '+q.ans}</span></div>`;
+  html += `</div></div>`;
+  $('sol').innerHTML = html;
+  $('sol').classList.remove('hidden');
+
+  const last = idx===QUESTIONS.length-1;
+  $('nextBtn').textContent = last ? 'Natijani ko‘rish 🏆' : 'Keyingi savol →';
+  $('nextBtn').classList.remove('hidden');
+  setTimeout(()=>$('fb').scrollIntoView({behavior:'smooth', block:'start'}), 350);
+}
+
+function next(){
+  if(idx < QUESTIONS.length-1){ idx++; render(); scrollTopApp(); }
+  else showResult();
+}
+$('nextBtn').onclick = next;
+
+/* Natija */
+function showResult(){
+  show('result');
+  const n = QUESTIONS.length, stars = score>=9 ? 3 : score>=6 ? 2 : score>=3 ? 1 : 0;
+  $('resStars').innerHTML = [0,1,2].map(i=>`<span class="pop" style="animation-delay:${.2+i*.25}s;${i<stars?'':'filter:grayscale(1);opacity:.3'}">⭐</span>`).join('');
+  const nm = playerName ? `, ${playerName}` : '';
+  $('resTitle').textContent = stars===3 ? `Ajoyib${nm}! 🏆` : stars===2 ? `Juda yaxshi${nm}! 🎉` : stars===1 ? `Yaxshi harakat${nm}! 💪` : `Yana bir bor urinib ko‘ramiz${nm}! 🌱`;
+  $('resText').innerHTML = `<b class="fun text-3xl text-violet-600">${score}</b> / ${n} ta savolga to‘g‘ri javob berding`;
+  $('resList').innerHTML = QUESTIONS.map((q,i)=>{
+    const ok = results[i], ans = q.unit ? `${q.ans} ${q.unit}` : `x = ${q.ans}`;
+    const title = q.eq ? fmt(q.eq) : (q.scene==='same' ? 'Bir yo‘nalishda harakat masalasi' : 'Qarama-qarshi harakat masalasi');
+    return `<div class="rise flex items-center gap-3 rounded-2xl p-3 ${ok?'bg-emerald-50':'bg-rose-50'}" style="animation-delay:${.6+i*.06}s">
+      <span class="fun w-8 h-8 shrink-0 rounded-full ${ok?'bg-emerald-400':'bg-rose-400'} text-white font-bold flex items-center justify-center">${i+1}</span>
+      <span class="fun text-lg sm:text-xl font-semibold text-slate-700 flex-1">${title}</span>
+      <span class="font-bold text-slate-600 text-right">${ok ? '✅ '+fmt(ans) : '❌ <span class="line-through text-rose-500">'+q.given+'</span> → '+fmt(ans)}</span>
+    </div>`;
+  }).join('');
+  if(stars>=2){ sfx('win'); confetti(140); setTimeout(()=>confetti(100), 900); }
+}
+
+/* Boshlash / qaytadan */
+function startQuiz(){
+  playerName = $('nameInp').value.trim();
+  idx = 0; score = 0; results = []; $('score').textContent = 0;
+  show('quiz'); render();
+}
+$('startBtn').onclick = startQuiz;
+$('againBtn').onclick = startQuiz;
+
+/* Klaviatura */
+document.addEventListener('keydown', e=>{
+  if($('quiz').classList.contains('hidden')) {
+    if(e.key==='Enter' && !$('start').classList.contains('hidden')) startQuiz();
+    return;
+  }
+  const q = QUESTIONS[idx];
+  if(answered){ if(e.key==='Enter'){ e.preventDefault(); next(); } return; }
+  if(q.type==='write'){
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace') press('⌫');
+    else if(e.key==='Escape') press('C');
+    else if(e.key==='Enter'){ e.preventDefault(); answerWrite(); }
+  } else if(/^[1-4]$/.test(e.key)){
+    const b = $('opts').querySelectorAll('.opt')[+e.key-1]; if(b) answerTest(b);
+  }
+});
+</script>
+</body>
+</html>

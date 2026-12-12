@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<title>Darslar · Boshlang‘ich sinflar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tailwind.css">
+<style>
+  body{font-family:Nunito,sans-serif;background:linear-gradient(160deg,#c7e9ff 0%,#e9dcff 55%,#ffe3f1 100%);min-height:100vh}
+  .fun{font-family:Fredoka,sans-serif}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .rise{animation:rise .6s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="px-4 py-10">
+  <main class="max-w-3xl mx-auto text-center">
+    <div class="text-7xl bob">📚</div>
+    <h1 class="fun text-4xl sm:text-5xl font-bold text-violet-600 mt-4 rise">Darslar</h1>
+    <p class="text-slate-600 text-lg mt-2 rise" style="animation-delay:.1s">Boshlang‘ich sinflar uchun interaktiv mashqlar</p>
+
+    <div class="grid sm:grid-cols-2 gap-5 mt-10 text-left">
+      <a href="tarkibli-tenglamalar/" class="rise group block bg-white rounded-3xl p-6 shadow-xl border-4 border-violet-200 hover:border-violet-400 hover:-translate-y-1 transition" style="animation-delay:.2s">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="bg-violet-100 text-violet-700 text-sm font-extrabold px-3 py-1 rounded-full">4-sinf</span>
+          <span class="bg-amber-100 text-amber-700 text-sm font-extrabold px-3 py-1 rounded-full">➗ Matematika</span>
+        </div>
+        <div class="text-5xl mb-2 group-hover:scale-110 transition origin-left">🧮</div>
+        <h2 class="fun text-2xl font-bold text-slate-800">Tarkibli tenglamalarni yechish</h2>
+        <p class="text-slate-500 mt-1">10 ta savol · test va javob yozish</p>
+        <div class="fun mt-4 inline-block bg-violet-500 text-white font-semibold px-5 py-2 rounded-2xl">Boshlash →</div>
+      </a>
+      <div class="rise rounded-3xl p-6 border-4 border-dashed border-white/80 bg-white/40 flex flex-col items-center justify-center text-slate-500" style="animation-delay:.3s">
+        <div class="text-4xl">✨</div>
+        <p class="fun text-xl mt-2">Yangi darslar tez orada</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
