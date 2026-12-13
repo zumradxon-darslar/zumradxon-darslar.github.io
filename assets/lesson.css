@@ -135,7 +135,13 @@
   .swatch{flex:none;width:2.1rem;height:2.1rem;border-radius:999px;border:3px solid #fff;box-shadow:0 0 0 2px #e2e8f0;transition:transform .1s,box-shadow .15s}
   .swatch.on{transform:scale(1.12);box-shadow:0 0 0 3px #8b5cf6}
 
-  /* ===== Past ekran (gorizontal telefon → televizor): ixcham rejim ===== */
+  /* ===== Past ekran (gorizontal telefon → televizor): ixcham rejim =====
+     Asosiy shrift 16px → 13px: Tailwind va bizning barcha rem o‘lchamlar birga kichrayadi */
+  /* Yopiq doska (o‘ng ustun) ekrandan tashqariga chiqib, telefonda sahifani kengaytirib yubormasin */
+  #quiz{overflow-x:hidden}
+  @supports (overflow:clip){#quiz{overflow-x:clip;overflow-clip-margin:20px}}
+  html.short{font-size:13px}
+  @media (orientation:landscape) and (max-height:500px){html{font-size:13px}}
   html.short #scroller{padding-top:.5rem}
   html.short #topbar{margin-bottom:.4rem}
   html.short .hbtn,html.short #boardToggle{height:2.3rem;min-width:2.3rem;font-size:1.05rem}
@@ -169,5 +175,5 @@
   html.short #bTask .bLbl{margin:0;flex:none}
   html.short #bTask .bLblTxt{display:none}
   html.short #bTask .eq,html.short #bTask .txt{flex:1;min-width:0}
-  html.short #bTask .txt{font-size:.8rem;line-height:1.3}
+  html.short #bTask .txt{font-size:.8rem;line-height:1.3;max-height:2.6em;overflow-y:auto}
   @supports (font-size:1cqi){html.short #bTask .eq{font-size:clamp(1.1rem,7cqi,1.9rem)}}
