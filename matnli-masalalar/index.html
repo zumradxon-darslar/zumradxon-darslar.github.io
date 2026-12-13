@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<title>Matnli masalalar · 4-sinf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tailwind.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  /* Masala matnidagi muhim sonlar */
+  .n{font-weight:800;border-radius:.4em;padding:0 .2em;white-space:nowrap}
+  .n-red{background:#ffe4e6;color:#e11d48}.n-blue{background:#dbeafe;color:#2563eb}.n-green{background:#dcfce7;color:#16a34a}
+  .n-amber{background:#fef3c7;color:#b45309}.n-violet{background:#ede9fe;color:#7c3aed}
+  /* Bosqichlar */
+  .stage{border-radius:1.25rem;padding:1rem;margin-top:1rem;border:3px solid #ede9fe;background:#faf5ff;animation:rise .55s cubic-bezier(.2,1.3,.4,1) both}
+  .stage h4{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.25rem;color:#6d28d9;display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
+  .stage .ic{width:2rem;height:2rem;border-radius:999px;background:#8b5cf6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex:none}
+  .stage.done{border-color:#bbf7d0;background:#f0fdf4}
+  .stage.done h4{color:#15803d}.stage.done .ic{background:#22c55e}
+  .reveal>*{opacity:0;animation:rise .5s ease forwards}
+  /* Qisqa shart jadvali */
+  .srow{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border-radius:.8rem;background:#fff;margin-top:.4rem;font-weight:800;color:#334155}
+  .srow .sw{width:1.4rem;height:1.4rem;border-radius:.4rem;flex:none}
+  .srow .sv{margin-left:auto;font-family:Fredoka,sans-serif;font-size:1.2rem;text-align:right}
+  .tip{margin-top:.7rem;background:#fff7ed;border:2px dashed #fdba74;border-radius:1rem;padding:.7rem .9rem;font-weight:700;color:#9a3412}
+  /* Kesmalar chizmasi */
+  .bars{display:grid;grid-template-columns:auto 1fr;gap:.55rem .7rem;align-items:center;background:#fff;border-radius:1rem;padding:.9rem}
+  .bars .bl{font-weight:800;color:#475569;white-space:nowrap}
+  .track{min-width:0}
+  .bar{height:1.9rem;border-radius:.5rem;display:flex;overflow:hidden;width:0;transition:width 1.1s cubic-bezier(.4,0,.2,1)}
+  .bar>i{flex:1;border-right:2px solid rgba(255,255,255,.85)}.bar>i:last-child{border-right:0}
+  .bar .extra{flex:none;background:repeating-linear-gradient(45deg,#16a34a 0 6px,#4ade80 6px 12px)}
+  .bv{display:block;font-family:Fredoka,sans-serif;font-weight:600;opacity:0;transition:opacity .4s 1s;font-size:.95rem;color:#334155;margin-top:.15rem}
+  .go .bv{opacity:1}
+  /* Hujayrali chiziq (kunlar) */
+  .cells{display:grid;gap:2px;width:100%}
+  .cells i{height:1.6rem;border-radius:3px;opacity:0;transform:scaleY(.2);animation:cellin .3s ease forwards}
+  @keyframes cellin{to{opacity:1;transform:none}}
+  /* Hisoblash qadami */
+  .expr{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(1.6rem,7cqi,2.6rem);color:#1e293b;text-align:center;margin:.4rem 0;white-space:nowrap}
+  .ansbox{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;padding:0 .3em;border:4px dashed #a78bfa;border-radius:.5em;background:#fff;color:#7c3aed}
+  .ansbox.ok{border:4px solid #22c55e;background:#dcfce7;color:#15803d}
+  .ansbox .ph{color:#c4b5fd}
+  .why{background:#fff;border-radius:1rem;padding:.6rem .8rem;font-weight:700;color:#475569;margin-bottom:.5rem}
+  .work{background:#fff;border-radius:1rem;padding:.8rem;margin-top:.7rem}
+  .work .wt{font-weight:800;color:#64748b;font-size:.9rem;margin-bottom:.4rem}
+  /* Ustunda hisoblash */
+  .colw{display:inline-grid;grid-template-columns:repeat(var(--n),1.05em);font-family:Fredoka,sans-serif;font-weight:600;font-size:1.9rem;line-height:1.2;color:#1e293b}
+  .colw .cc{text-align:center}
+  .colw .op{color:#e11d48}
+  .colw .cl{grid-column:1/-1;border-top:3px solid #334155;margin:3px 0}
+  .colw .rd{color:#16a34a;opacity:0;animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+  .dl{display:flex;flex-wrap:wrap;gap:.4rem}
+  .dl span{background:#f1f5f9;border-radius:.6rem;padding:.25rem .55rem;font-weight:800;color:#334155;opacity:0;animation:rise .45s ease forwards}
+  .dl span b{color:#16a34a}
+  /* Kalkulyator (har qadamda) */
+  .mpad{max-width:24rem;margin:.6rem auto 0}
+  .mpad .keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem}
+  .mpad .key{font-size:1.45rem;padding:.45rem 0}
+  .mpad .acts{display:grid;grid-template-columns:2fr 1fr;gap:.45rem;margin-top:.5rem}
+  .mpad .acts button{font-size:1.2rem;padding:.5rem 0}
+  /* Bezak */
+  .deco{display:flex;justify-content:center;gap:.6rem;font-size:2.4rem;margin:.6rem 0 .2rem}
+  .deco span{animation:bob 2.4s ease-in-out infinite}
+  .perday{display:flex;flex-wrap:wrap;gap:.15rem;font-size:1.6rem}
+  .perday span{opacity:0;animation:pop .4s cubic-bezier(.2,1.6,.4,1) forwards}
+  .perday .plus{filter:drop-shadow(0 0 6px #facc15)}
+  html.short .stage{padding:.7rem;margin-top:.7rem}
+  html.short .colw{font-size:1.5rem}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="bg" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<div id="scroller">
+<main id="main" class="relative z-10 max-w-3xl mx-auto">
+  <header id="topbar" class="flex items-center justify-between gap-2">
+    <a href="../#matematika" class="hbtn fun text-violet-600 font-semibold" style="width:auto;padding:0 .9rem" title="Matematika darslari">←<span class="hidden sm:inline">&nbsp;Matematika</span></a>
+    <div id="topRight" class="flex items-center gap-1.5 sm:gap-2 justify-end">
+      <button id="boardToggle" class="hidden btn3d fun bg-gradient-to-r from-sky-500 to-violet-500 text-white font-bold rounded-2xl"></button>
+      <div id="starBox" class="hbtn fun hidden text-amber-500 font-bold" style="width:auto;padding:0 .8rem">⭐&nbsp;<span id="score">0</span></div>
+      <button id="rotBtn" class="hbtn hidden" title="Ekranni burish (gorizontal / vertikal)">
+        <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M4 14a8 8 0 0 0 7 7"/><path d="M8.5 21.2 11 21l-.3-2.5"/><path d="M20 10a8 8 0 0 0-5.5-6.7"/></svg>
+      </button>
+      <button id="fsBtn" class="hbtn" title="To‘liq ekran"></button>
+      <button id="soundBtn" class="hbtn" title="Ovoz">🔊</button>
+    </div>
+  </header>
+
+  <!-- ===== BOSHLASH ===== -->
+  <section id="start">
+    <div class="text-center rise">
+      <div class="inline-flex gap-2 mb-3">
+        <span class="bg-violet-500 text-white text-sm font-extrabold px-3 py-1 rounded-full">4-sinf</span>
+        <span class="bg-amber-400 text-white text-sm font-extrabold px-3 py-1 rounded-full">➗ Matematika</span>
+      </div>
+      <h1 class="fun text-4xl sm:text-6xl font-bold leading-tight bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent">Matnli masalalar</h1>
+    </div>
+
+    <div class="flex items-end justify-center gap-3 mt-6 rise" style="animation-delay:.1s">
+      <div class="text-7xl bob">🦉</div>
+      <div class="bg-white rounded-3xl rounded-bl-none px-5 py-3 shadow-lg fun text-lg text-slate-700 max-w-xs">
+        Masalani shoshilmay o‘qiymiz, chizamiz va qadamma-qadam yechamiz! 🧩
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-6 mt-6 rise" style="animation-delay:.2s">
+      <h2 class="fun text-2xl font-bold text-violet-600 mb-4">🗺️ Masala yechish yo‘li</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-200"><div class="text-3xl">📖</div><p class="font-bold text-slate-700 mt-1">1. Diqqat bilan o‘qi</p></div>
+        <div class="bg-amber-50 rounded-2xl p-3 border-2 border-amber-200"><div class="text-3xl">📝</div><p class="font-bold text-slate-700 mt-1">2. Qisqa shart yoz</p></div>
+        <div class="bg-pink-50 rounded-2xl p-3 border-2 border-pink-200"><div class="text-3xl">📊</div><p class="font-bold text-slate-700 mt-1">3. Chizma chiz</p></div>
+        <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-200"><div class="text-3xl">🧮</div><p class="font-bold text-slate-700 mt-1">4. Hisobla va tekshir</p></div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4 mt-5" id="pickList"></div>
+
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-6 mt-5 text-center rise" style="animation-delay:.4s">
+      <input id="nameInp" maxlength="20" placeholder="Ismingni yoz…" class="fun w-full max-w-xs text-center text-xl border-4 border-violet-200 focus:border-violet-400 outline-none rounded-2xl px-4 py-2">
+      <div><button id="startBtn" class="btn3d fun mt-4 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-2xl font-bold px-10 py-3 rounded-2xl">Boshladik! 🚀</button></div>
+    </div>
+  </section>
+
+  <!-- ===== MASALALAR ===== -->
+  <section id="quiz" class="hidden">
+    <div id="qgrid" class="qgrid">
+    <div id="leftCol" class="min-w-0">
+      <div id="dots" class="flex justify-center flex-wrap gap-1.5 sm:gap-2"></div>
+      <div id="card" class="bg-white rounded-3xl shadow-xl min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="qNum" class="fun text-slate-400 font-bold tracking-widest text-sm"></span>
+          <span class="text-sm font-extrabold px-3 py-1 rounded-full bg-pink-100 text-pink-600">🧩 Matnli masala</span>
+        </div>
+        <div id="qDeco" class="deco"></div>
+        <p id="qText" class="qtxt fun font-semibold text-slate-700 leading-snug"></p>
+        <div id="stages"></div>
+        <div class="text-center"><button id="stepBtn" class="btn3d fun mt-5 bg-violet-500 text-white text-xl sm:text-2xl font-bold px-8 py-3 rounded-2xl"></button></div>
+      </div>
+    </div>
+
+    <!-- Qoralama doska (umumiy kod: assets/lesson.js) -->
+    <div id="boardSlot" inert>
+    <div class="slotInner">
+    <aside id="boardWrap" class="bg-white rounded-3xl shadow-xl p-3 sm:p-4 min-w-0">
+      <div id="bTop">
+      <div id="bHead" class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="fun text-xl sm:text-2xl font-bold text-slate-700">📝 Qoralama doska</h3>
+        <div id="bWin" class="flex gap-1.5">
+          <button id="bFull" class="tool" title="Doskani kattalashtirish">⤢</button>
+          <button id="bCloseBtn" class="tool" title="Doskani yopish">✕</button>
+        </div>
+      </div>
+      <div id="bTools" class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2">
+        <div class="flex gap-1.5" id="bColors"></div>
+        <span class="w-px h-8 bg-slate-200 mx-0.5"></span>
+        <div class="flex gap-1.5" id="bSizes"></div>
+        <span class="w-px h-8 bg-slate-200 mx-0.5"></span>
+        <button id="bEraser" class="tool" title="O‘chirg‘ich">🧽</button>
+        <button id="bUndo" class="tool" title="Ortga qaytarish">↶</button>
+        <button id="bClear" class="tool" title="Hammasini tozalash">🗑️</button>
+      </div>
+      </div>
+      <div id="bArea">
+        <div id="bTask"></div>
+        <div id="bPaper"><canvas id="board"></canvas></div>
+      </div>
+      <p id="bHint" class="text-xs sm:text-sm font-bold text-slate-400 mt-2 text-center">Barmoq, qalam yoki sichqoncha bilan shu yerda hisobla ✍️</p>
+    </aside>
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== NATIJA ===== -->
+  <section id="result" class="hidden">
+    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 text-center">
+      <div id="resStars" class="text-6xl sm:text-7xl flex justify-center gap-3"></div>
+      <h2 id="resTitle" class="fun text-3xl sm:text-4xl font-bold text-violet-600 mt-4"></h2>
+      <p id="resText" class="text-xl text-slate-600 mt-2"></p>
+      <div id="resList" class="text-left mt-6 space-y-3"></div>
+      <button id="againBtn" class="btn3d fun mt-6 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-2xl font-bold px-10 py-3 rounded-2xl">Qaytadan 🔄</button>
+    </div>
+  </section>
+</main>
+</div>
+</div>
+
+<script src="../assets/lesson.js"></script>
+<script>
+/* ================== YORDAMCHILAR ================== */
+const nf = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');   // 21315 → 21 315
+
+// Ustunda hisoblash: natija raqamlari o‘ngdan chapga birin-ketin chiqadi
+function column(op, nums, res){
+  const strs = nums.map(String), r = String(res);
+  const n = Math.max(r.length, ...strs.map(s=>s.length)) + 1;
+  const cells = (s, opch='') => { let h = `<span class="cc op">${opch}</span>`; for(let i=1;i<n-s.length;i++) h += '<span class="cc"></span>'; for(const ch of s) h += `<span class="cc">${ch}</span>`; return h; };
+  let h = `<div class="colw" style="--n:${n}">`;
+  strs.forEach((s,i)=>{ h += cells(s, i>0 ? op : ''); });
+  h += '<span class="cl"></span><span class="cc"></span>';
+  for(let i=1;i<n-r.length;i++) h += '<span class="cc"></span>';
+  [...r].forEach((ch,i)=>{ h += `<span class="cc rd" style="animation-delay:${.3+(r.length-1-i)*.35}s">${ch}</span>`; });
+  return h + '</div>';
+}
+// Kichik qadamlar ro‘yxati (birin-ketin chiqadi)
+const steps = arr => `<div class="dl">${arr.map((t,i)=>`<span style="animation-delay:${.2+i*.45}s">${t}</span>`).join('')}</div>`;
+
+/* Chizmalar */
+function paperBars(){
+  // Masshtab: yashil (23 142) = 100%
+  const W = v => (v/23142*100).toFixed(1)+'%';
+  return `<div class="bars" id="dg">
+    <span class="bl">🟥 Qizil</span>
+    <div class="track"><div class="bar" data-w="${W(21315)}">${'<i style="background:#f43f5e"></i>'.repeat(5)}</div><span class="bv">21 315 cm²</span></div>
+    <span class="bl">🟦 Ko‘k</span>
+    <div class="track"><div class="bar" data-w="${W(4263)}"><i style="background:#3b82f6"></i></div><span class="bv">? &nbsp;(5 marta kam)</span></div>
+    <span class="bl">🟩 Yashil</span>
+    <div class="track"><div class="bar" data-w="${W(23142)}"><i style="background:#22c55e;flex:${21315}"></i><i class="extra" style="flex:${1827}"></i></div><span class="bv">? &nbsp;(+1 827)</span></div>
+  </div>
+  <p class="font-bold text-slate-500 text-sm mt-2">Qizil kesma 5 ta teng bo‘lakka bo‘lingan — ko‘k shulardan <b>bittasiga</b> teng. Yashil esa qizildan <b>1 827 cm²</b> uzunroq (chiziqli bo‘lak).</p>`;
+}
+function dayCells(){
+  const row = (n, color) => `<div class="cells" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n},(_,i)=>`<i style="background:${color};animation-delay:${.2+i*.05}s"></i>`).join('')}</div>`;
+  return `<div class="bars">
+    <span class="bl">1-brigada</span><div>${row(28,'#f472b6')}<div class="text-xs font-extrabold text-pink-500 mt-1">168 ta ko‘ylak → 28 kunga bo‘lingan</div></div>
+    <span class="bl">2-brigada</span><div>${row(21,'#60a5fa')}<div class="text-xs font-extrabold text-sky-600 mt-1">168 ta ko‘ylak → 21 kunga bo‘lingan</div></div>
+  </div>
+  <p class="font-bold text-slate-500 text-sm mt-2">Ikkala chiziq bir xil uzunlikda — ish bir xil (168 ta). Bo‘laklar <b>qancha ko‘p</b> bo‘lsa, har bir bo‘lak (1 kunlik ish) shuncha <b>kichik</b> bo‘ladi.</p>`;
+}
+const perDay = (n, extraFrom) => `<div class="perday">${Array.from({length:n},(_,i)=>`<span class="${extraFrom && i>=extraFrom ? 'plus':''}" style="animation-delay:${.2+i*.12}s">👗</span>`).join('')}</div>`;
+
+/* ================== MASALALAR ==================
+   Har bir masala bosqichlarga bo‘lingan: qisqa shart → chizma → hisoblash qadamlari → javob. */
+const MASALALAR = [
+  {
+    num: 3, title: 'Tabriknomalar uchun qog‘oz', deco: ['💌','🟥','🟦','🟩','✂️'],
+    text: 'O‘quvchilar darsda tabriknomalar yasashdi. Ularni tayyorlash uchun <span class="n n-red">21 315 cm²</span> qizil qog‘oz sarflandi, bu ko‘k qog‘ozdan <span class="n n-blue">5 marta ko‘p</span>, yashil qog‘ozdan esa <span class="n n-green">1 827 cm² kam</span>. Jami qancha qog‘oz sarflangan?',
+    stages: [
+      {type:'info', icon:'📝', title:'Qisqa shart', html: `
+        <div class="srow"><span class="sw" style="background:#f43f5e"></span>Qizil<span class="sv">21 315 cm²</span></div>
+        <div class="srow"><span class="sw" style="background:#3b82f6"></span>Ko‘k<span class="sv">? <small class="text-slate-400">(qizildan 5 marta kam)</small></span></div>
+        <div class="srow"><span class="sw" style="background:#22c55e"></span>Yashil<span class="sv">? <small class="text-slate-400">(qizildan 1 827 cm² ko‘p)</small></span></div>
+        <div class="srow" style="background:#ede9fe"><span class="sw" style="background:conic-gradient(#f43f5e 0 33%,#3b82f6 0 66%,#22c55e 0)"></span>Jami<span class="sv text-violet-600">?</span></div>
+        <div class="tip">⚠️ <b>Diqqat, tuzoq bor!</b><br>
+          «Qizil ko‘kdan <b>5 marta ko‘p</b>» → demak ko‘k qizildan <b>5 marta kam</b> → <b>bo‘lamiz</b>.<br>
+          «Qizil yashildan <b>1 827 kam</b>» → demak yashil qizildan <b>1 827 ko‘p</b> → <b>qo‘shamiz</b>.</div>`},
+      {type:'info', icon:'📊', title:'Chizma', html: paperBars, after: animateBars},
+      {type:'calc', title:'Ko‘k qog‘oz qancha?', why:'Ko‘k qizildan 5 marta kam. «Marta kam»ini topish uchun <b>bo‘lamiz</b>:',
+        expr:'21 315 : 5', ans:4263, unit:'cm²',
+        work: ()=> `<div class="wt">Ustunda bo‘lamiz (chapdan o‘ngga):</div>
+          ${steps(['21 : 5 = <b>4</b> (qoldiq 1)','13 : 5 = <b>2</b> (qoldiq 3)','31 : 5 = <b>6</b> (qoldiq 1)','15 : 5 = <b>3</b>','Bo‘linma: <b>4 263</b>'])}
+          <div class="wt mt-3">Tekshiramiz — ko‘paytirib:</div>${column('×',[4263,5],21315)}`},
+      {type:'calc', title:'Yashil qog‘oz qancha?', why:'Yashil qizildan 1 827 cm² ko‘p. «Ta ko‘p»ini topish uchun <b>qo‘shamiz</b>:',
+        expr:'21 315 + 1 827', ans:23142, unit:'cm²',
+        work: ()=> `<div class="wt">Ustunda qo‘shamiz:</div>${column('+',[21315,1827],23142)}`},
+      {type:'calc', title:'Jami qancha qog‘oz?', why:'Uchala rangdagi qog‘ozni <b>qo‘shamiz</b>:',
+        expr:'21 315 + 4 263 + 23 142', ans:48720, unit:'cm²',
+        work: ()=> `<div class="wt">Ustunda qo‘shamiz:</div>${column('+',[21315,4263,23142],48720)}`},
+      {type:'answer', html: ()=> `
+        <div class="fun text-lg sm:text-xl font-semibold text-slate-600 text-center">Bitta ifoda bilan:</div>
+        <div class="fun text-xl sm:text-2xl font-bold text-slate-800 text-center mt-1">21 315 + 21 315 : 5 + (21 315 + 1 827) = 48 720</div>
+        <div class="text-center mt-3"><span class="fun inline-block bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-xl sm:text-2xl font-bold px-5 py-2 rounded-2xl shadow-lg">Javob: jami 48 720 cm² qog‘oz sarflangan.</span></div>`},
+    ],
+    final: '48 720 cm²',
+  },
+  {
+    num: 5, title: 'Tikuvchilik fabrikasi', deco: ['🧵','👗','👗','👗','🪡'],
+    text: 'Tikuvchilik fabrikasi <span class="n n-violet">168 ta</span> ko‘ylak tikishga buyurtma oldi. Birinchi brigada bu ishni <span class="n n-red">28 kunda</span>, ikkinchi brigada esa <span class="n n-blue">21 kunda</span> bajarishi mumkin. Birinchi brigadaning ish unumdorligi ikkinchi brigadanikidan qancha kam?',
+    stages: [
+      {type:'info', icon:'💡', title:'Ish unumdorligi nima?', html: `
+        <div class="why text-center text-lg"><b>Ish unumdorligi</b> — <b>1 kunda</b> qancha ish bajarilishi.</div>
+        <div class="fun text-xl sm:text-2xl font-bold text-center text-slate-800">Ish unumdorligi = Ish hajmi : Vaqt</div>`},
+      {type:'info', icon:'📝', title:'Qisqa shart', html: `
+        <div class="srow"><span class="sw" style="background:#f472b6"></span>1-brigada<span class="sv">168 ta — 28 kun — <span class="text-pink-500">? ta/kun</span></span></div>
+        <div class="srow"><span class="sw" style="background:#60a5fa"></span>2-brigada<span class="sv">168 ta — 21 kun — <span class="text-sky-600">? ta/kun</span></span></div>
+        <div class="srow" style="background:#ede9fe"><span class="sw" style="background:#8b5cf6"></span>Farqi<span class="sv text-violet-600">? ta kam</span></div>`},
+      {type:'info', icon:'📊', title:'Chizma', html: dayCells},
+      {type:'calc', title:'1-brigada 1 kunda nechta tikadi?', why:'Ish hajmini vaqtga <b>bo‘lamiz</b>:',
+        expr:'168 : 28', ans:6, unit:'ta',
+        work: ()=> `<div class="wt">Bo‘linmani tanlaymiz:</div>${steps(['28 · 5 = 140 — kam ❌','28 · 6 = <b>168</b> — teng ✅'])}`},
+      {type:'calc', title:'2-brigada 1 kunda nechta tikadi?', why:'Bu yerda ham ish hajmini vaqtga <b>bo‘lamiz</b>:',
+        expr:'168 : 21', ans:8, unit:'ta',
+        work: ()=> `<div class="wt">Bo‘linmani tanlaymiz:</div>${steps(['21 · 7 = 147 — kam ❌','21 · 8 = <b>168</b> — teng ✅'])}`},
+      {type:'calc', title:'Qancha kam?', why:'«Qancha kam» deb so‘ralsa — kattasidan kichigini <b>ayiramiz</b>:',
+        expr:'8 − 6', ans:2, unit:'ta',
+        work: ()=> `<div class="wt">1 kunda:</div>
+          <div class="font-extrabold text-pink-500 mt-1">1-brigada:</div>${perDay(6)}
+          <div class="font-extrabold text-sky-600 mt-1">2-brigada:</div>${perDay(8,6)}
+          <div class="font-bold text-slate-500 text-sm mt-1">Yarqirab turgan 2 ta ko‘ylak — farq ✨</div>`},
+      {type:'answer', html: ()=> `
+        <div class="fun text-lg sm:text-xl font-semibold text-slate-600 text-center">Bitta ifoda bilan:</div>
+        <div class="fun text-xl sm:text-2xl font-bold text-slate-800 text-center mt-1">168 : 21 − 168 : 28 = 8 − 6 = 2</div>
+        <div class="why text-center mt-3">✅ Tekshiramiz: 6 · 28 = 168 &nbsp;va&nbsp; 8 · 21 = 168</div>
+        <div class="text-center mt-3"><span class="fun inline-block bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-xl sm:text-2xl font-bold px-5 py-2 rounded-2xl shadow-lg">Javob: kuniga 2 ta ko‘ylakka kam.</span></div>`},
+    ],
+    final: 'kuniga 2 ta ko‘ylakka kam',
+  },
+];
+
+function animateBars(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const dg = $('dg'); if(!dg) return;
+    dg.querySelectorAll('.bar').forEach((b,i)=> setTimeout(()=>{ b.style.width = b.dataset.w; }, i*350));
+    setTimeout(()=>dg.classList.add('go'), 300);
+  }));
+}
+
+/* ================== HOLAT ================== */
+let mi = 0, si = 0, score = 0, playerName = '', calc = null, firstTry = [];
+
+function show(id){
+  ['start','quiz','result'].forEach(s => $(s).classList.toggle('hidden', s!==id));
+  $('starBox').classList.toggle('hidden', id==='start');
+  $('boardToggle').classList.toggle('hidden', id!=='quiz');
+  if(id!=='quiz') Board.close();
+  layout(); scrollTopApp();
+}
+
+function renderDots(){
+  $('dots').innerHTML = MASALALAR.map((m,i)=>{
+    let cls = 'bg-white/70 text-slate-500';
+    if(firstTry[i] && firstTry[i].done) cls = 'bg-emerald-400 text-white';
+    if(i===mi) cls += ' ring-4 ring-violet-400 scale-110';
+    return `<button class="dot fun px-4 h-10 rounded-full font-bold shadow ${cls}" style="width:auto" data-i="${i}">${m.num}-masala</button>`;
+  }).join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = ()=>{ if(+b.dataset.i!==mi){ mi = +b.dataset.i; openMasala(); } });
+}
+
+function openMasala(){
+  const m = MASALALAR[mi];
+  si = 0; calc = null;
+  firstTry[mi] = firstTry[mi] || {done:false};
+  renderDots();
+  $('qNum').textContent = `${mi+1} / ${MASALALAR.length} · ${m.num}-MASALA`;
+  $('qDeco').innerHTML = m.deco.map((e,i)=>`<span style="animation-delay:${i*.2}s">${e}</span>`).join('');
+  $('qText').innerHTML = m.text;
+  $('stages').innerHTML = '';
+  Board.reset();
+  Board.setTask(m.num, {text: m.text});
+  updateStepBtn();
+  $('card').classList.remove('rise'); void $('card').offsetWidth; $('card').classList.add('rise');
+  scrollTopApp();
+}
+
+function updateStepBtn(){
+  const m = MASALALAR[mi], b = $('stepBtn');
+  b.disabled = !!calc;
+  b.classList.toggle('opacity-40', !!calc);
+  if(si >= m.stages.length){
+    b.textContent = mi < MASALALAR.length-1 ? 'Keyingi masala →' : 'Natijani ko‘rish 🏆';
+    b.classList.replace('bg-violet-500','bg-emerald-500');
+  } else {
+    b.textContent = si===0 ? 'Yechishni boshlaymiz 🚀' : 'Keyingi qadam →';
+    b.classList.replace('bg-emerald-500','bg-violet-500');
+  }
+}
+
+function nextStage(){
+  const m = MASALALAR[mi];
+  if(calc) return;
+  if(si >= m.stages.length){
+    if(mi < MASALALAR.length-1){ mi++; openMasala(); } else showResult();
+    return;
+  }
+  const st = m.stages[si++], box = document.createElement('div');
+  const stepNo = m.stages.slice(0, si).filter(s=>s.type==='calc').length;
+  box.className = 'stage';
+  if(st.type==='info'){
+    box.innerHTML = `<h4><span class="ic">${st.icon}</span>${st.title}</h4><div class="reveal">${typeof st.html==='function' ? st.html() : st.html}</div>`;
+    staggerReveal(box);
+  } else if(st.type==='calc'){
+    box.innerHTML = `<h4><span class="ic">${stepNo}</span>${stepNo}-qadam. ${st.title}</h4>
+      <div class="why">💡 ${st.why}</div>
+      <div class="expr" style="container-type:normal">${st.expr} = <span class="ansbox"><span class="ph">?</span></span> <span class="text-slate-400 text-[.6em]">${st.unit}</span></div>
+      <div class="mpad">
+        <div class="keys">${['1','2','3','4','5','6','7','8','9','0','⌫','C'].map(k=>`<button class="key btn3d fun font-bold rounded-2xl ${k==='C'?'bg-rose-400 text-white':k==='⌫'?'bg-amber-300 text-amber-900':'bg-white text-slate-700 border-2 border-slate-100'}" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="acts">
+          <button class="chk btn3d fun bg-emerald-500 text-white font-bold rounded-2xl">Tekshirish ✓</button>
+          <button class="shw btn3d fun bg-slate-200 text-slate-600 font-bold rounded-2xl" title="Javobni ko‘rsatish">👁 Ko‘rsat</button>
+        </div>
+      </div>
+      <div class="msg font-extrabold text-center mt-2 min-h-[1.5rem]"></div>
+      <div class="workBox"></div>`;
+    calc = {st, box, input:'', tries:0};
+    box.querySelectorAll('.keys button').forEach(k => k.onclick = ()=>press(k.dataset.k));
+    box.querySelector('.chk').onclick = check;
+    box.querySelector('.shw').onclick = ()=>finishCalc(false, true);
+  } else if(st.type==='answer'){
+    box.className = 'stage done';
+    box.innerHTML = `<h4><span class="ic">🏁</span>Javob</h4>${st.html()}`;
+    firstTry[mi].done = true; renderDots();
+    sfx('win'); confetti(110);
+  }
+  $('stages').appendChild(box);
+  if(st.after) st.after();
+  updateStepBtn();
+  setTimeout(()=>box.scrollIntoView({behavior:'smooth', block: calc ? 'center' : 'nearest'}), 120);
+}
+
+function staggerReveal(box){
+  box.querySelectorAll('.reveal>*').forEach((el,i)=> el.style.animationDelay = (i*.25)+'s');
+}
+
+/* Kalkulyator */
+function paintInput(){
+  const a = calc.box.querySelector('.ansbox');
+  a.innerHTML = calc.input ? nf(calc.input) : '<span class="ph">?</span>';
+}
+function press(k){
+  if(!calc) return;
+  sfx('tap');
+  if(k==='C') calc.input = '';
+  else if(k==='⌫') calc.input = calc.input.slice(0,-1);
+  else if(calc.input.length < 7) calc.input = (calc.input==='0' ? '' : calc.input) + k;
+  paintInput();
+}
+function check(){
+  if(!calc) return;
+  const msg = calc.box.querySelector('.msg');
+  if(!calc.input){ const a = calc.box.querySelector('.ansbox'); a.classList.remove('wiggle'); void a.offsetWidth; a.classList.add('wiggle'); return; }
+  if(+calc.input === calc.st.ans){ finishCalc(calc.tries===0, false); return; }
+  calc.tries++;
+  sfx('bad');
+  const a = calc.box.querySelector('.ansbox'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+  msg.className = 'msg font-extrabold text-center mt-2 min-h-[1.5rem] text-rose-500';
+  msg.innerHTML = calc.tries < 2 ? 'Hmm, unday emas. Doskada ustunda hisoblab ko‘r! ✍️' : 'Yana xato. «👁 Ko‘rsat» tugmasini bosib, birga ko‘ramiz 🤗';
+  if(calc.tries >= 2) calc.box.querySelector('.shw').classList.add('ring-4','ring-amber-300');
+}
+function finishCalc(first, shown){
+  const {st, box} = calc;
+  calc.input = String(st.ans); paintInput();
+  box.querySelector('.ansbox').classList.add('ok','pop');
+  box.querySelector('.mpad').remove();
+  const msg = box.querySelector('.msg');
+  msg.className = 'msg fun text-xl font-bold text-center mt-2 ' + (shown ? 'text-violet-600' : 'text-emerald-600');
+  msg.innerHTML = shown ? 'Mana to‘g‘ri javob 👇 Qanday topilganini ko‘ramiz:' : pickOne(PRAISE);
+  if(!shown){
+    sfx('ok'); confetti(50);
+    if(first){ score++; $('score').textContent = score; const sb = $('starBox'); sb.classList.remove('jump'); void sb.offsetWidth; sb.classList.add('jump'); }
+  }
+  box.querySelector('.workBox').innerHTML = `<div class="work">${st.work()}</div>`;
+  box.classList.add('done');
+  calc = null;
+  updateStepBtn();
+}
+
+/* Natija */
+function showResult(){
+  show('result');
+  const total = MASALALAR.reduce((s,m)=>s + m.stages.filter(x=>x.type==='calc').length, 0);
+  const stars = score >= total ? 3 : score >= total-2 ? 2 : score >= 1 ? 1 : 0;
+  $('resStars').innerHTML = [0,1,2].map(i=>`<span class="pop" style="animation-delay:${.2+i*.25}s;${i<stars?'':'filter:grayscale(1);opacity:.3'}">⭐</span>`).join('');
+  const nm = playerName ? `, ${playerName}` : '';
+  $('resTitle').textContent = stars===3 ? `Ajoyib${nm}! 🏆` : stars===2 ? `Juda yaxshi${nm}! 🎉` : `Barakalla${nm}! 💪`;
+  $('resText').innerHTML = `<b class="fun text-3xl text-violet-600">${score}</b> / ${total} ta qadamni birinchi urinishda yechding`;
+  $('resList').innerHTML = MASALALAR.map((m,i)=>`
+    <div class="rise rounded-2xl p-4 bg-violet-50" style="animation-delay:${.5+i*.15}s">
+      <div class="fun text-lg font-bold text-violet-600">${m.num}-masala · ${m.title}</div>
+      <div class="font-extrabold text-slate-700 mt-1">✅ Javob: ${m.final}</div>
+    </div>`).join('');
+  if(stars>=2){ sfx('win'); confetti(140); setTimeout(()=>confetti(100), 900); }
+}
+
+/* Boshlash */
+$('pickList').innerHTML = MASALALAR.map((m,i)=>`
+  <button class="pick rise text-left bg-white rounded-3xl shadow-xl p-5 border-4 border-transparent hover:border-violet-300 transition" style="animation-delay:${.3+i*.1}s" data-i="${i}">
+    <div class="text-4xl">${m.deco[0]}</div>
+    <div class="fun text-sm font-bold text-slate-400 mt-1 tracking-widest">${m.num}-MASALA</div>
+    <div class="fun text-2xl font-bold text-slate-800">${m.title}</div>
+  </button>`).join('');
+function start(i=0){
+  playerName = $('nameInp').value.trim();
+  mi = i; score = 0; firstTry = []; $('score').textContent = 0;
+  show('quiz'); openMasala();
+}
+$('pickList').querySelectorAll('.pick').forEach(b => b.onclick = ()=>start(+b.dataset.i));
+$('startBtn').onclick = ()=>start(0);
+$('againBtn').onclick = ()=>start(0);
+$('stepBtn').onclick = nextStage;
+
+/* Klaviatura: raqamlar, ⌫, Enter */
+document.addEventListener('keydown', e=>{
+  if(!$('start').classList.contains('hidden')){ if(e.key==='Enter') start(0); return; }
+  if($('quiz').classList.contains('hidden')) return;
+  if(calc){
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace') press('⌫');
+    else if(e.key==='Escape') press('C');
+    else if(e.key==='Enter'){ e.preventDefault(); check(); }
+  } else if(e.key==='Enter' || e.key===' '){
+    if(document.activeElement && document.activeElement.tagName==='BUTTON' && document.activeElement!==$('stepBtn')) return;
+    e.preventDefault(); nextStage();
+  }
+});
+</script>
+</body>
+</html>
